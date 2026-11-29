@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Plastic Leakage Intelligence | IBM SkillsBuild &amp; ICT Academy</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d1b2a;--navy2:#122236;--navy3:#1a3350;
+  --blue:#1e88e5;--blue2:#42a5f5;
+  --teal:#00bfa5;--teal2:#26c6da;
+  --white:#ffffff;--grey1:#f0f4f8;--grey2:#e3eaf3;--grey3:#9baec8;
+  --text:#1a2a3a;--muted:#5a7490;
+  --danger:#ef5350;--warn:#ff9800;--success:#4caf50;
+  --sidebar:240px;--radius:10px;--shadow:0 2px 12px rgba(13,27,42,.13)
+}
+html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var(--grey1);color:var(--text);font-size:14px}
+#app{display:flex;min-height:100vh}
+/* SIDEBAR */
+#sidebar{width:var(--sidebar);min-width:var(--sidebar);background:var(--navy);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform .3s}
+.sidebar-logo{padding:22px 20px 16px;border-bottom:1px solid var(--navy3);display:flex;align-items:center;gap:10px}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.logo-text .l1{font-size:13px;font-weight:700;letter-spacing:.5px;color:#fff}
+.logo-text .l2{font-size:10px;color:var(--grey3);margin-top:1px}
+.sidebar-nav{flex:1;padding:18px 0;overflow-y:auto}
+.nav-section{padding:0 14px 8px}
+.nav-label{font-size:10px;color:var(--grey3);font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:10px 8px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:7px;color:var(--grey3);cursor:pointer;transition:all .2s;margin-bottom:2px;font-size:13px;font-weight:500}
+.nav-item:hover{background:var(--navy3);color:#fff}
+.nav-item.active{background:linear-gradient(90deg,var(--teal),var(--blue));color:#fff}
+.nav-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.sidebar-footer{padding:14px 20px;border-top:1px solid var(--navy3)}
+.sidebar-footer p{font-size:10px;color:var(--grey3);line-height:1.5}
+/* MAIN */
+#main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+/* HEADER */
+#header{background:#fff;border-bottom:1px solid var(--grey2);padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 1px 6px rgba(0,0,0,.07)}
+.header-left{display:flex;align-items:center;gap:14px}
+.hamburger{display:none;background:none;border:none;cursor:pointer;font-size:20px;color:var(--navy)}
+.header-title{font-size:17px;font-weight:700;color:var(--navy)}
+.header-subtitle{font-size:12px;color:var(--muted);margin-top:1px}
+.header-right{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .2s;white-space:nowrap}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:#1565c0}
+.btn-teal{background:var(--teal);color:#fff}.btn-teal:hover{background:#00897b}
+.btn-outline{background:transparent;color:var(--navy);border:1.5px solid var(--grey2)}.btn-outline:hover{background:var(--grey1)}
+/* CONTENT */
+#content{padding:24px 28px;flex:1}
+.page{display:none}.page.active{display:block}
+/* FILTER BAR */
+.filter-bar{background:#fff;border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow);margin-bottom:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.filter-group{display:flex;flex-direction:column;gap:4px}
+.filter-group label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.filter-group select,.filter-group input{padding:7px 10px;border:1.5px solid var(--grey2);border-radius:6px;font-size:12px;color:var(--text);background:var(--grey1);min-width:120px;outline:none;transition:border .2s}
+.filter-group select:focus,.filter-group input:focus{border-color:var(--blue)}
+.filter-actions{display:flex;gap:8px;align-items:flex-end}
+/* STATUS BANNER */
+#data-status{background:linear-gradient(90deg,var(--navy2),var(--navy3));color:#fff;border-radius:var(--radius);padding:12px 20px;margin-bottom:22px;display:flex;align-items:center;gap:12px;font-size:13px}
+#data-status .status-icon{font-size:18px}
+#data-status .status-text strong{display:block;font-size:13px}
+#data-status .status-text span{font-size:11px;color:var(--grey3)}
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.kpi-card{background:#fff;border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden;border-left:4px solid var(--blue)}
+.kpi-card.teal{border-left-color:var(--teal)}.kpi-card.warn{border-left-color:var(--warn)}
+.kpi-card.danger{border-left-color:var(--danger)}.kpi-card.green{border-left-color:var(--success)}
+.kpi-card.purple{border-left-color:#9c27b0}
+.kpi-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.kpi-value{font-size:26px;font-weight:800;color:var(--navy);margin:6px 0 2px;line-height:1}
+.kpi-sub{font-size:11px;color:var(--muted)}
+.kpi-icon{position:absolute;right:16px;top:16px;font-size:28px;opacity:.15}
+/* CHART GRID */
+.chart-grid{display:grid;gap:20px}
+.chart-grid-2{grid-template-columns:1fr 1fr}
+.chart-grid-3{grid-template-columns:1fr 1fr 1fr}
+.chart-card{background:#fff;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.chart-card.full{grid-column:1/-1}
+.chart-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.chart-sub{font-size:11px;color:var(--muted);margin-bottom:16px}
+.chart-wrap{position:relative;height:280px}
+.chart-wrap.tall{height:340px}
+/* SECTION HEADER */
+.section-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;margin-top:28px}
+.section-header:first-child{margin-top:0}
+.section-title{font-size:16px;font-weight:700;color:var(--navy)}
+.section-line{flex:1;height:2px;background:var(--grey2);border-radius:2px}
+/* INSIGHTS */
+.insights-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.insight-card{background:#fff;border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);border-top:3px solid var(--teal)}
+.insight-card.warn{border-top-color:var(--warn)}.insight-card.danger{border-top-color:var(--danger)}.insight-card.info{border-top-color:var(--blue)}
+.insight-card h4{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.insight-item{font-size:12px;color:var(--text);padding:4px 0;border-bottom:1px solid var(--grey2);display:flex;justify-content:space-between;align-items:center}
+.insight-item:last-child{border-bottom:none}
+.insight-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.badge-red{background:#fdecea;color:#c62828}.badge-orange{background:#fff3e0;color:#e65100}
+.badge-green{background:#e8f5e9;color:#2e7d32}.badge-blue{background:#e3f2fd;color:#1565c0}
+.reco-list{list-style:none}
+.reco-list li{font-size:12px;color:var(--text);padding:5px 0 5px 20px;position:relative;border-bottom:1px solid var(--grey2);line-height:1.5}
+.reco-list li:last-child{border-bottom:none}
+.reco-list li::before{content:'→';position:absolute;left:0;color:var(--teal);font-weight:700}
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--navy);color:#fff;padding:10px 12px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--grey2);color:var(--text)}
+tr:nth-child(even) td{background:var(--grey1)}
+.risk-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.risk-critical{background:#fdecea;color:#b71c1c}.risk-high{background:#fff3e0;color:#bf360c}
+.risk-medium{background:#fff8e1;color:#e65100}.risk-low{background:#e8f5e9;color:#1b5e20}
+.risk-unknown{background:#f3e5f5;color:#6a1b9a}
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;box-shadow:0 4px 20px rgba(0,0,0,.3);display:none;z-index:9999}
+/* OVERLAY */
+#sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:90}
+#sidebar-overlay.show{display:block}
+/* DQ TABLE */
+.dq-table{width:100%;border-collapse:collapse;font-size:12px}
+.dq-table th{background:var(--grey1);color:var(--navy);padding:8px 10px;text-align:left;font-weight:600}
+.dq-table td{padding:7px 10px;border-bottom:1px solid var(--grey2)}
+.dq-table tr:nth-child(even) td{background:var(--grey1)}
+/* RESPONSIVE */
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%)}.#sidebar.open{transform:translateX(0)}
+  #main{margin-left:0}.hamburger{display:flex}
+  .chart-grid-2,.chart-grid-3{grid-template-columns:1fr}
+  #content{padding:16px}.filter-bar{gap:8px}
+}
+@media(max-width:600px){
+  .kpi-grid{grid-template-columns:1fr 1fr}.header-title{font-size:14px}
+  .insights-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ===== SIDEBAR ===== -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">&#9851;</div>
+    <div class="logo-text">
+      <div class="l1">Plastic Leakage</div>
+      <div class="l2">Intelligence Platform</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-label">Dashboards</div>
+      <div class="nav-item active" data-page="dash1" onclick="showPage('dash1')">
+        <span class="nav-icon">&#128202;</span> Overview Dashboard
+      </div>
+      <div class="nav-item" data-page="dash2" onclick="showPage('dash2')">
+        <span class="nav-icon">&#128300;</span> Detailed Analysis
+      </div>
+      <div class="nav-item" data-page="insights" onclick="showPage('insights')">
+        <span class="nav-icon">&#128161;</span> Insights &amp; Recs
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Data</div>
+      <div class="nav-item" onclick="document.getElementById('csv-upload').click()">
+        <span class="nav-icon">&#128194;</span> Upload CSV
+      </div>
+      <div class="nav-item" onclick="downloadCSV()">
+        <span class="nav-icon">&#11015;</span> Download Filtered
+      </div>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <p>IBM SkillsBuild &amp; ICT Academy<br/>Plastic Leakage Intelligence v1.0</p>
+  </div>
+</aside>
+<div id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- ===== MAIN ===== -->
+<div id="main">
+  <header id="header">
+    <div class="header-left">
+      <button class="hamburger" onclick="toggleSidebar()">&#9776;</button>
+      <div>
+        <div class="header-title" id="page-title">Overview Dashboard</div>
+        <div class="header-subtitle">Plastic Waste Management Analytics &middot; Hyderabad Region &middot; 2023&ndash;2025</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <label class="btn btn-teal" for="csv-upload" style="cursor:pointer">&#128194; Upload CSV</label>
+      <input type="file" id="csv-upload" accept=".csv" style="display:none" onchange="handleFileUpload(event)"/>
+      <button class="btn btn-outline" onclick="downloadCSV()">&#11015; Export CSV</button>
+    </div>
+  </header>
+
+  <div id="content">
+
+    <!-- STATUS BANNER -->
+    <div id="data-status">
+      <span class="status-icon">&#128203;</span>
+      <div class="status-text">
+        <strong id="status-title">Embedded dataset loaded</strong>
+        <span id="status-detail">100 records &middot; Hyderabad Region &middot; 2023&ndash;2025 &middot; Upload your own CSV to replace</span>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label>Year</label>
+        <select id="f-year" onchange="applyFilters()">
+          <option value="">All Years</option>
+          <option value="2023">2023</option>
+          <option value="2024">2024</option>
+          <option value="2025">2025</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Month</label>
+        <select id="f-month" onchange="applyFilters()">
+          <option value="">All Months</option>
+          <option value="1">January</option><option value="2">February</option>
+          <option value="3">March</option><option value="4">April</option>
+          <option value="5">May</option><option value="6">June</option>
+          <option value="7">July</option><option value="8">August</option>
+          <option value="9">September</option><option value="10">October</option>
+          <option value="11">November</option><option value="12">December</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Location</label>
+        <select id="f-location" onchange="applyFilters()"><option value="">All Locations</option></select>
+      </div>
+      <div class="filter-group">
+        <label>Plastic Type</label>
+        <select id="f-plastic" onchange="applyFilters()"><option value="">All Types</option></select>
+      </div>
+      <div class="filter-group">
+        <label>Risk Level</label>
+        <select id="f-risk" onchange="applyFilters()">
+          <option value="">All Levels</option>
+          <option value="Critical">Critical</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Disposal Method</label>
+        <select id="f-disposal" onchange="applyFilters()"><option value="">All Methods</option></select>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" onclick="applyFilters()">Apply</button>
+        <button class="btn btn-outline" onclick="resetFilters()">&#8635; Reset</button>
+      </div>
+    </div>
+
+    <!-- ======== PAGE 1: OVERVIEW DASHBOARD ======== -->
+    <div class="page active" id="page-dash1">
+      <div class="section-header">
+        <span class="section-title">&#128202; Waste Management KPIs</span>
+        <div class="section-line"></div>
+        <span style="font-size:11px;color:var(--muted)" id="kpi-record-count"></span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon">&#127981;</div>
+          <div class="kpi-label">Total Waste Generated</div>
+          <div class="kpi-value" id="kpi-generated">—</div>
+          <div class="kpi-sub">Collected + Leakage (kgs)</div>
+        </div>
+        <div class="kpi-card teal">
+          <div class="kpi-icon">&#128666;</div>
+          <div class="kpi-label">Total Waste Collected</div>
+          <div class="kpi-value" id="kpi-collected">—</div>
+          <div class="kpi-sub">Waste_Collected_kgs</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-icon">&#9851;</div>
+          <div class="kpi-label">Waste Recycled</div>
+          <div class="kpi-value" id="kpi-recycled">—</div>
+          <div class="kpi-sub">Disposal Method = Recycling</div>
+        </div>
+        <div class="kpi-card danger">
+          <div class="kpi-icon">&#128167;</div>
+          <div class="kpi-label">Total Plastic Leakage</div>
+          <div class="kpi-value" id="kpi-leakage">—</div>
+          <div class="kpi-sub">Waste_Leakage_kgs</div>
+        </div>
+        <div class="kpi-card warn">
+          <div class="kpi-icon">&#128200;</div>
+          <div class="kpi-label">Collection Efficiency</div>
+          <div class="kpi-value" id="kpi-efficiency">—</div>
+          <div class="kpi-sub">Collected / Generated &times; 100</div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-icon">&#128260;</div>
+          <div class="kpi-label">Recycling Rate</div>
+          <div class="kpi-value" id="kpi-recycle-rate">—</div>
+          <div class="kpi-sub">Recycled / Generated &times; 100</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <span class="section-title">&#128201; Generation &amp; Collection</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="chart-grid chart-grid-2">
+        <div class="chart-card">
+          <div class="chart-title">Waste Generated vs. Collected by Location</div>
+          <div class="chart-sub">Aggregated totals per location (kgs)</div>
+          <div class="chart-wrap tall"><canvas id="chart-gen-col"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Monthly Plastic Waste Generation</div>
+          <div class="chart-sub">Total generated (Collected + Leakage) per month (kgs)</div>
+          <div class="chart-wrap tall"><canvas id="chart-monthly-gen"></canvas></div>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top:24px">
+        <span class="section-title">&#127849; Distribution &amp; Recycling</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="chart-grid chart-grid-2">
+        <div class="chart-card">
+          <div class="chart-title">Waste Distribution by Plastic Category</div>
+          <div class="chart-sub">Share of total waste generated per plastic type</div>
+          <div class="chart-wrap"><canvas id="chart-plastic-dist"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Recycled vs. Non-Recycled Waste</div>
+          <div class="chart-sub">Collected waste by disposal method classification</div>
+          <div class="chart-wrap"><canvas id="chart-recycled-pie"></canvas></div>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top:24px">
+        <span class="section-title">&#128198; Leakage Trends</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card full">
+          <div class="chart-title">Plastic Leakage Trends &mdash; Monthly Across All Years</div>
+          <div class="chart-sub">Waste_Leakage_kgs aggregated per month, broken down by year (area chart)</div>
+          <div class="chart-wrap tall"><canvas id="chart-leakage-trend"></canvas></div>
+        </div>
+      </div>
+    </div><!-- /page-dash1 -->
+
+    <!-- ======== PAGE 2: DETAILED ANALYSIS ======== -->
+    <div class="page" id="page-dash2">
+
+      <div class="section-header">
+        <span class="section-title">&#128205; A. Location-Based Analysis</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="chart-grid chart-grid-2">
+        <div class="chart-card">
+          <div class="chart-title">Plastic Waste Generation by Location</div>
+          <div class="chart-sub">Total (Collected + Leakage) per location (kgs)</div>
+          <div class="chart-wrap tall"><canvas id="chart-loc-gen"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Plastic Leakage by Location</div>
+          <div class="chart-sub">Total Waste_Leakage_kgs per location</div>
+          <div class="chart-wrap tall"><canvas id="chart-loc-leak"></canvas></div>
+        </div>
+      </div>
+      <div class="chart-grid chart-grid-2" style="margin-top:20px">
+        <div class="chart-card">
+          <div class="chart-title">Top 10 Plastic Leakage Hotspots</div>
+          <div class="chart-sub">Individual records ranked by leakage volume (kgs)</div>
+          <div class="chart-wrap tall"><canvas id="chart-hotspot"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Location-wise Risk Level Distribution</div>
+          <div class="chart-sub">Record count per risk level per location (stacked)</div>
+          <div class="chart-wrap tall"><canvas id="chart-risk-loc"></canvas></div>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top:28px">
+        <span class="section-title">&#128197; B. Time-Based Analysis</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="chart-grid chart-grid-2">
+        <div class="chart-card">
+          <div class="chart-title">Monthly Plastic Leakage Trends</div>
+          <div class="chart-sub">Total leakage aggregated per month across all years</div>
+          <div class="chart-wrap"><canvas id="chart-monthly-leak"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Yearly Plastic Waste Comparison</div>
+          <div class="chart-sub">Generated, Collected &amp; Leaked per year</div>
+          <div class="chart-wrap"><canvas id="chart-yearly"></canvas></div>
+        </div>
+      </div>
+      <div class="chart-grid chart-grid-2" style="margin-top:20px">
+        <div class="chart-card">
+          <div class="chart-title">Seasonal Waste Patterns</div>
+          <div class="chart-sub">Average leakage by quarter (Q1=Jan&ndash;Mar, Q2=Apr&ndash;Jun, Q3=Jul&ndash;Sep, Q4=Oct&ndash;Dec)</div>
+          <div class="chart-wrap"><canvas id="chart-seasonal"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Year-over-Year Leakage Analysis</div>
+          <div class="chart-sub">Monthly leakage comparison across 2023, 2024 and 2025</div>
+          <div class="chart-wrap"><canvas id="chart-yoy"></canvas></div>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top:28px">
+        <span class="section-title">&#129514; C. Plastic-Type Analysis</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="chart-grid chart-grid-3">
+        <div class="chart-card">
+          <div class="chart-title">Leakage by Plastic Type</div>
+          <div class="chart-sub">Total Waste_Leakage_kgs per type</div>
+          <div class="chart-wrap"><canvas id="chart-type-leak"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Generation by Plastic Category</div>
+          <div class="chart-sub">Total generated (kgs) per plastic type</div>
+          <div class="chart-wrap"><canvas id="chart-type-gen"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Recycled vs. Leaked by Plastic Type</div>
+          <div class="chart-sub">Recycled (Recycling disposal) vs. Leaked (kgs)</div>
+          <div class="chart-wrap"><canvas id="chart-type-rl"></canvas></div>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top:28px">
+        <span class="section-title">&#128506; Hotspot Data Table</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Records sorted by Leakage (highest first)</div>
+        <div class="chart-sub">Filtered dataset &mdash; maximum 50 rows shown</div>
+        <div class="table-wrap" style="margin-top:14px">
+          <table id="hotspot-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Record ID</th><th>Date</th><th>Location</th>
+                <th>Plastic Type</th><th>Collected (kgs)</th><th>Leakage (kgs)</th>
+                <th>Disposal Method</th><th>Risk Level</th>
+              </tr>
+            </thead>
+            <tbody id="hotspot-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /page-dash2 -->
+
+    <!-- ======== PAGE 3: INSIGHTS & RECOMMENDATIONS ======== -->
+    <div class="page" id="page-insights">
+      <div class="section-header">
+        <span class="section-title">&#128161; Automated Insights</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="insights-grid" id="insights-grid"></div>
+
+      <div class="section-header" style="margin-top:28px">
+        <span class="section-title">&#128203; Data Quality Report</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="chart-card" style="padding:20px">
+        <div class="chart-title">Dataset Cleaning Summary</div>
+        <div id="dq-content" style="margin-top:14px"></div>
+      </div>
+
+      <div class="section-header" style="margin-top:28px">
+        <span class="section-title">&#9989; Actionable Recommendations</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="chart-card" style="padding:20px">
+        <ul class="reco-list" id="reco-list"></ul>
+      </div>
+    </div><!-- /page-insights -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<div id="toast"></div>
+
+<script>
+// =====================================================================
+//  EMBEDDED DATASET  (100 records — Plastic Analysis.xlsx)
+// =====================================================================
+var RAW_CSV = [
+"Record_ID,Date,Location,Plastic_Type,Waste_Collected_kgs,Waste_Leakage_kgs,Disposal_Method,Nearby_Water_Body,Rainfall,Risk_Level",
+"REC-1001,2023-10-23,Mehdipatnam,PP,137.1,74,Landfill,Musi River,27.3,High",
+"REC-1002,2023-08-07,Charminar,HDPE,149.6,40.6,Open Dumping,Durgam Cheruvu,171.4,Low",
+"REC-1003,2023-06-25,Banjara Hills,MLP,141.4,30.4,Recycling,Hussain Sagar,51.8,High",
+"REC-1004,2023-10-24,Mehdipatnam,PP,141.3,56.7,Landfill,Hussain Sagar,59.2,Medium",
+"REC-1005,2023-08-24,Banjara Hills,Mixed Plastic,154.9,69.1,Composting,Hussain Sagar,76.3,Critical",
+"REC-1006,2024-04-28,Mehdipatnam,Mixed Plastic,82.4,25.3,Burning,Osman Sagar,109.1,Medium",
+"REC-1007,2024-02-03,Mehdipatnam,PET Bottle,121.6,48.1,Open Dumping,Durgam Cheruvu,107.2,Low",
+"REC-1008,2024-12-10,Ameerpet,HDPE,131.1,56.6,Composting,No Water Body,239,Critical",
+"REC-1009,2023-05-12,Banjara Hills,PET Bottle,174.6,91.7,Recycling,Osman Sagar,211.3,High",
+"REC-1010,2024-09-23,LB Nagar,MLP,100.3,16.2,Burning,Durgam Cheruvu,105.3,Low",
+"REC-1011,2023-10-10,Kukatpally,PET Bottle,105.6,51.8,Recycling,Nala,36.4,High",
+"REC-1012,2025-05-18,Banjara Hills,PET Bottle,170.6,20.2,Composting,Musi River,65.9,High",
+"REC-1013,2024-10-24,Kukatpally,LDPE Film,127.1,16.7,Landfill,Musi River,123.8,High",
+"REC-1014,2023-09-20,Secunderabad,Mixed Plastic,104.6,18.9,Recycling,Musi River,61.1,Critical",
+"REC-1015,2025-01-06,Mehdipatnam,Mixed Plastic,60.7,24.1,Burning,No Water Body,63.8,Critical",
+"REC-1016,2025-10-11,Banjara Hills,PET Bottle,100.7,20.1,Recycling,Musi River,135.4,Medium",
+"REC-1017,2023-05-04,Ameerpet,Mixed Plastic,55.6,16.6,Recycling,Hussain Sagar,150.4,High",
+"REC-1018,2025-05-27,Mehdipatnam,LDPE Film,78.2,32.6,Burning,Nala,630.8,High",
+"REC-1019,2025-08-18,Ameerpet,HDPE,34.9,5.8,Landfill,Nala,135.9,Low",
+"REC-1020,2025-01-12,Kukatpally,MLP,26.8,6.3,Landfill,Hussain Sagar,244.3,Low",
+"REC-1021,2024-02-15,Jubilee Hills,LDPE Film,41.6,0,Recycling,Durgam Cheruvu,219.4,Critical",
+"REC-1022,2025-04-10,Kukatpally,HDPE,23.4,0,Burning,Durgam Cheruvu,171.4,Critical",
+"REC-1023,2024-11-28,Ameerpet,MLP,55.8,21.9,Composting,Hussain Sagar,175.4,High",
+"REC-1024a,2023-12-02,Banjara Hills,LDPE Film,57,29.3,Landfill,No Water Body,35.7,Low",
+"REC-1025,2023-08-21,Mehdipatnam,Mixed Plastic,67.8,22.1,Burning,Durgam Cheruvu,10.4,Critical",
+"REC-1026,2024-07-06,Secunderabad,MLP,104.3,21.8,Composting,No Water Body,117.9,Medium",
+"REC-1027,2023-12-28,Secunderabad,HDPE,175.9,93.2,Burning,Nala,156.2,High",
+"REC-1028,2025-03-06,LB Nagar,Mixed Plastic,143,26.4,Composting,Hussain Sagar,69.1,High",
+"REC-1029,2023-01-21,Ameerpet,PET Bottle,96.7,29,Composting,Hussain Sagar,174.4,Medium",
+"REC-1030,2024-08-22,LB Nagar,PP,145.2,51.4,Open Dumping,Musi River,79.4,Low",
+"REC-1031,2025-03-28,Mehdipatnam,Mixed Plastic,82.9,33.6,Landfill,Nala,33.8,Critical",
+"REC-1032,2023-01-27,Ameerpet,PP,109.1,33.4,Landfill,Musi River,23.7,Critical",
+"REC-1033,2025-05-03,Banjara Hills,HDPE,141.8,50,Landfill,Durgam Cheruvu,181.6,High",
+"REC-1034,2023-04-02,Charminar,PP,83.6,14.7,Composting,No Water Body,155.2,Medium",
+"REC-1035,2024-05-09,Charminar,PET Bottle,91.9,16.6,Open Dumping,No Water Body,242.4,High",
+"REC-1036,2025-05-20,Jubilee Hills,LDPE Film,164.4,28.6,Landfill,Osman Sagar,,High",
+"REC-1037,2023-10-20,Jubilee Hills,PET Bottle,80.5,34.5,Landfill,Durgam Cheruvu,75.3,High",
+"REC-1038,2023-11-09,Kukatpally,LDPE Film,32.3,17.3,Composting,Hussain Sagar,132,Critical",
+"REC-1039,2023-02-17,Jubilee Hills,PET Bottle,97.8,10,Composting,Musi River,21.5,Low",
+"REC-1040,2025-04-24,LB Nagar,LDPE Film,152.6,57.1,Landfill,Nala,190.1,Low",
+"REC-1041,2023-12-22,LB Nagar,LDPE Film,98.1,24.8,Burning,Durgam Cheruvu,67.1,High",
+"REC-1042,2025-02-17,Secunderabad,HDPE,130.8,0,Open Dumping,Hussain Sagar,137.3,Low",
+"REC-1043,2023-05-17,Banjara Hills,PET Bottle,31.1,14.2,Composting,Osman Sagar,144.7,Low",
+"REC-1044,2024-06-26,Charminar,Mixed Plastic,23.3,34.3,Burning,No Water Body,19.9,Low",
+"REC-1045,2024-10-05,Kukatpally,HDPE,141.1,67.6,Open Dumping,Musi River,187.8,Low",
+"REC-1046,2025-12-20,Banjara Hills,PET Bottle,138.9,20.7,Recycling,Hussain Sagar,146.4,Medium",
+"REC-1047,2025-08-19,Charminar,LDPE Film,94.4,30.4,Burning,Hussain Sagar,45.3,Critical",
+"REC-1048,2025-05-11,Secunderabad,PP,137.4,18.2,Open Dumping,No Water Body,76.2,High",
+"REC-1049,2025-05-26,Kukatpally,MLP,123.8,48.3,Recycling,Nala,123,Medium",
+"REC-1050,2025-10-25,Mehdipatnam,HDPE,40.1,21.8,Recycling,Osman Sagar,125.7,Low",
+"REC-1051,2024-12-03,Kukatpally,PP,76.7,26.3,Open Dumping,No Water Body,68,Critical",
+"REC-1052,2025-11-01,Charminar,HDPE,100.1,25.9,Composting,No Water Body,245.5,Critical",
+"REC-1053,2025-01-23,Mehdipatnam,PP,59.8,15.4,Landfill,Osman Sagar,202.6,High",
+"REC-1054,2023-12-09,LB Nagar,Unknown,54.8,17.5,Open Dumping,Durgam Cheruvu,56.9,Critical",
+"REC-1055,2025-06-13,Charminar,PET Bottle,166.9,87.6,Burning,Durgam Cheruvu,240.6,Critical",
+"REC-1056,2025-02-03,Banjara Hills,MLP,96.6,29.2,Landfill,Osman Sagar,190.6,Medium",
+"REC-1057,2024-01-21,Mehdipatnam,LDPE Film,23.6,9.8,Recycling,No Water Body,145.2,High",
+"REC-1058,2025-08-22,Secunderabad,PP,156.5,22.6,Landfill,Osman Sagar,165.1,Critical",
+"REC-1059,2023-01-07,Secunderabad,MLP,56.6,27.6,Composting,Durgam Cheruvu,108.6,Medium",
+"REC-1060,2023-01-22,Mehdipatnam,PP,46.1,22.4,Composting,No Water Body,54.8,Low",
+"REC-1061,2023-11-28,Banjara Hills,MLP,121.4,45.7,Landfill,No Water Body,45.6,Critical",
+"REC-1062,2025-04-23,Charminar,LDPE Film,170.8,73.2,Open Dumping,Durgam Cheruvu,176.3,Critical",
+"REC-1063,2023-03-26,Ameerpet,LDPE Film,43.3,0,Composting,Osman Sagar,122,Low",
+"REC-1064,2023-02-21,Jubilee Hills,PP,152.2,23,Landfill,Durgam Cheruvu,247.5,Medium",
+"REC-1065,2024-12-12,Secunderabad,LDPE Film,166.7,90.1,Recycling,Musi River,27.8,Medium",
+"REC-1066,2024-02-03,Secunderabad,Mixed Plastic,77.8,56.4,Open Dumping,Durgam Cheruvu,144.1,Low",
+"REC-1067,2024-07-17,Banjara Hills,MLP,150.9,58.5,Composting,Durgam Cheruvu,188.9,High",
+"REC-1068,2023-11-15,LB Nagar,HDPE,44.9,5.5,Burning,Hussain Sagar,106.6,Critical",
+"REC-1069,2024-05-03,Charminar,PET Bottle,97.4,28.7,Landfill,Osman Sagar,68.2,Critical",
+"REC-1070,2025-11-20,Jubilee Hills,MLP,141.2,31.7,Landfill,Hussain Sagar,178.6,High",
+"REC-1071,2024-11-08,LB Nagar,PP,52.7,26.8,Burning,Hussain Sagar,73.2,Critical",
+"REC-1072,2025-10-24,Banjara Hills,LDPE Film,102,22.7,Landfill,No Water Body,34.5,Medium",
+"REC-1073,2024-11-01,Secunderabad,PET Bottle,44.9,19,Open Dumping,Musi River,200.8,Low",
+"REC-1074,2025-05-01,LB Nagar,Mixed Plastic,128.6,69.3,Burning,Nala,145.4,High",
+"REC-1075,2023-09-03,Secunderabad,Mixed Plastic,96,50.2,Burning,Nala,119.1,Medium",
+"REC-1076,2025-10-28,Kukatpally,MLP,78.4,33.2,Burning,Hussain Sagar,68.9,Low",
+"REC-1077,2023-12-28,Mehdipatnam,LDPE Film,105.4,19.8,Landfill,Durgam Cheruvu,153.8,Low",
+"REC-1078,2024-05-07,Ameerpet,LDPE Film,59.9,18.9,Landfill,Musi River,95.9,Critical",
+"REC-1079,2025-04-17,Banjara Hills,MLP,171.9,71.2,Landfill,Hussain Sagar,141.5,Low",
+"REC-1080,2023-11-27,Ameerpet,PP,31.7,12.9,Recycling,Hussain Sagar,238.5,Critical",
+"REC-1081,2025-01-22,Secunderabad,PP,154,17.6,Open Dumping,Durgam Cheruvu,172.3,Medium",
+"REC-1082,2025-11-15,Ameerpet,PET Bottle,138.7,68.5,Recycling,No Water Body,166.2,Low",
+"REC-1083,2023-09-26,Secunderabad,Mixed Plastic,177.5,40.2,Open Dumping,Durgam Cheruvu,70.9,Critical",
+"REC-1084,2025-01-28,Charminar,Mixed Plastic,66.1,0,Open Dumping,Hussain Sagar,10.2,Critical",
+"REC-1085,2023-10-12,Charminar,PET Bottle,28.3,4.5,Composting,Musi River,222.5,Low",
+"REC-1086,2024-03-17,Kukatpally,HDPE,34.6,12.4,Burning,Osman Sagar,140.3,Low",
+"REC-1087,2025-02-04,Secunderabad,PP,104.3,34.5,Burning,No Water Body,191.6,High",
+"REC-1088,2023-10-17,Charminar,PP,5.2,55.4,Recycling,Nala,213.9,Critical",
+"REC-1089,2025-04-26,Charminar,PET Bottle,146.3,51.5,Burning,Nala,104.8,Critical",
+"REC-1090,2023-11-16,Jubilee Hills,Mixed Plastic,77.5,9.8,Composting,No Water Body,99.8,Low",
+"REC-1091,2023-03-06,Kukatpally,MLP,49.6,19.1,Burning,Musi River,170.3,High",
+"REC-1092,2024-11-05,Banjara Hills,MLP,46.3,11.3,Composting,Durgam Cheruvu,54.6,Low",
+"REC-1093,2023-08-25,Jubilee Hills,PP,126.8,43.4,Landfill,No Water Body,47,Low",
+"REC-1094,2024-09-03,Mehdipatnam,MLP,42.4,18,Open Dumping,Hussain Sagar,182.9,Low",
+"REC-1095,2024-01-23,Charminar,PP,43.1,46,Recycling,Hussain Sagar,71.6,Medium",
+"REC-1096,2023-08-04,Jubilee Hills,Mixed Plastic,151.2,58.2,Burning,Osman Sagar,50.5,Critical",
+"REC-1097,2025-07-12,Mehdipatnam,PET Bottle,114.3,53.5,Composting,Durgam Cheruvu,96.3,Critical",
+"REC-1098,2024-04-17,Ameerpet,HDPE,160.7,39,Open Dumping,Durgam Cheruvu,149.9,Medium",
+"REC-1099,2023-04-26,Jubilee Hills,LDPE Film,32.5,13.9,Burning,Nala,96.6,Medium"
+].join("\n");
+
+// =====================================================================
+//  GLOBALS
+// =====================================================================
+var allData      = [];
+var filteredData = [];
+var charts       = {};
+
+var MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var P_MULTI = ['#1e88e5','#00bfa5','#ff9800','#9c27b0','#ef5350','#43a047','#26c6da','#f06292'];
+var P_TEAL  = ['#00bfa5','#26c6da','#00897b','#009688','#4db6ac','#80cbc4'];
+var P_BLUE  = ['#1e88e5','#42a5f5','#1565c0','#0d47a1','#5e92f3','#90caf9','#64b5f6','#bbdefb'];
+
+// =====================================================================
+//  PARSING & CLEANING
+// =====================================================================
+function parseDate(raw) {
+  if (!raw) return null;
+  raw = raw.trim();
+  var m = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+  m = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m) return new Date(+m[3], +m[1]-1, +m[2]);
+  return null;
+}
+
+function normalizeLocation(s) {
+  if (!s) return 'Unknown';
+  s = s.trim().replace(/\s+/g,' ').toLowerCase();
+  s = s.replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+  s = s.replace('Lb Nagar','LB Nagar');
+  s = s.replace('Banjra Hills','Banjara Hills');
+  s = s.replace('Ameerpt','Ameerpet');
+  return s;
+}
+
+function normalizePlastic(s) {
+  if (!s) return 'Unknown';
+  var u = s.trim().toUpperCase().replace(/\s+/g,' ');
+  if (u === 'N/A' || u === '') return 'Unknown';
+  if (u === 'PET BOTTLE') return 'PET Bottle';
+  if (u === 'HDPE') return 'HDPE';
+  if (u === 'LDPE FILM' || u === 'LDPE  FILM') return 'LDPE Film';
+  if (u === 'MLP') return 'MLP';
+  if (u === 'PP') return 'PP';
+  if (u === 'MIXED PLASTIC' || u === 'MIXEDPLASTIC') return 'Mixed Plastic';
+  if (u === 'UNKNOWN') return 'Unknown';
+  return s.trim().replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+}
+
+function normalizeRisk(s) {
+  if (!s) return 'Unknown';
+  var t = s.trim().toLowerCase();
+  if (t === 'critical' || t === 'critcal') return 'Critical';
+  if (t === 'high') return 'High';
+  if (t === 'medium') return 'Medium';
+  if (t === 'low') return 'Low';
+  return 'Unknown';
+}
+
+function normalizeDisposal(s) {
+  if (!s) return 'Unknown';
+  var t = s.trim().toLowerCase().replace(/\s+/g,' ');
+  var map = {
+    'recycling':'Recycling','landfill':'Landfill',
+    'open dumping':'Open Dumping','composting':'Composting','burning':'Burning'
+  };
+  return map[t] || s.trim().replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+}
+
+function parseRecord(row) {
+  var collected = parseFloat(row['Waste_Collected_kgs']);
+  var leakage   = parseFloat(row['Waste_Leakage_kgs']);
+  var rainfall  = parseFloat(row['Rainfall']);
+  var date = parseDate(row['Date']);
+  if (!date) return null;
+  return {
+    id:       (row['Record_ID'] || '').trim(),
+    date:     date,
+    year:     date.getFullYear(),
+    month:    date.getMonth() + 1,
+    location: normalizeLocation(row['Location']),
+    plastic:  normalizePlastic(row['Plastic_Type']),
+    collected:isNaN(collected) ? null : collected,
+    leakage:  isNaN(leakage)   ? null : leakage,
+    disposal: normalizeDisposal(row['Disposal_Method']),
+    waterBody:(row['Nearby_Water_Body'] || '').trim(),
+    rainfall: isNaN(rainfall)  ? null : rainfall,
+    risk:     normalizeRisk(row['Risk_Level'])
+  };
+}
+
+function loadCSVText(text) {
+  var result = Papa.parse(text, { header:true, skipEmptyLines:true });
+  var cleaned = [], skipped = 0;
+  result.data.forEach(function(row) {
+    var r = parseRecord(row);
+    if (r) cleaned.push(r); else skipped++;
+  });
+  allData = cleaned;
+  filteredData = allData.slice();
+  populateDropdowns();
+  applyFilters();
+  updateBanner(
+    'Dataset loaded \u00b7 ' + allData.length + ' valid records' + (skipped ? ' (' + skipped + ' skipped \u2013 unparseable dates)' : ''),
+    'Locations: ' + uniqueVals('location').length + ' \u00b7 Plastic types: ' + uniqueVals('plastic').length
+  );
+  showToast('\u2705 Loaded ' + allData.length + ' records');
+}
+
+function uniqueVals(field) {
+  var seen = {}, out = [];
+  allData.forEach(function(r) { if (r[field] && !seen[r[field]]) { seen[r[field]] = 1; out.push(r[field]); } });
+  return out.sort();
+}
+
+function populateDropdowns() {
+  fillSel('f-location', uniqueVals('location'));
+  fillSel('f-plastic',  uniqueVals('plastic').filter(function(v){ return v !== 'Unknown'; }));
+  fillSel('f-disposal', uniqueVals('disposal').filter(function(v){ return v !== 'Unknown'; }));
+}
+
+function fillSel(id, vals) {
+  var sel = document.getElementById(id);
+  var cur = sel.value;
+  while (sel.options.length > 1) sel.remove(1);
+  vals.forEach(function(v) {
+    var o = document.createElement('option');
+    o.value = v; o.textContent = v; sel.appendChild(o);
+  });
+  if (vals.indexOf(cur) > -1) sel.value = cur;
+}
+
+// =====================================================================
+//  FILTERS
+// =====================================================================
+function applyFilters() {
+  var year     = document.getElementById('f-year').value;
+  var month    = document.getElementById('f-month').value;
+  var location = document.getElementById('f-location').value;
+  var plastic  = document.getElementById('f-plastic').value;
+  var risk     = document.getElementById('f-risk').value;
+  var disposal = document.getElementById('f-disposal').value;
+
+  filteredData = allData.filter(function(r) {
+    if (year     && r.year     !== +year)     return false;
+    if (month    && r.month    !== +month)    return false;
+    if (location && r.location !== location)  return false;
+    if (plastic  && r.plastic  !== plastic)   return false;
+    if (risk     && r.risk     !== risk)       return false;
+    if (disposal && r.disposal !== disposal)  return false;
+    return true;
+  });
+  renderAll();
+}
+
+function resetFilters() {
+  ['f-year','f-month','f-location','f-plastic','f-risk','f-disposal'].forEach(function(id) {
+    document.getElementById(id).value = '';
+  });
+  applyFilters();
+}
+
+// =====================================================================
+//  HELPERS
+// =====================================================================
+function safeNum(v)  { return (v !== null && !isNaN(v)) ? v : 0; }
+
+function fmtKg(n) {
+  if (n >= 1000) return (n/1000).toFixed(2) + ' t';
+  return n.toFixed(1) + ' kg';
+}
+
+function groupBy(arr, key, valFn) {
+  var map = {};
+  arr.forEach(function(r) {
+    var k = r[key];
+    if (!map[k]) map[k] = 0;
+    map[k] += valFn(r);
+  });
+  return map;
+}
+
+function sortedEntries(obj, limit) {
+  var ent = Object.keys(obj).map(function(k){ return [k, obj[k]]; });
+  ent.sort(function(a,b){ return b[1]-a[1]; });
+  return limit ? ent.slice(0, limit) : ent;
+}
+
+function recycledKgs(data) {
+  return data.filter(function(r){ return r.disposal === 'Recycling'; })
+             .reduce(function(s,r){ return s + safeNum(r.collected); }, 0);
+}
+
+function computeKPIs(data) {
+  var totalCollected = data.reduce(function(s,r){ return s+safeNum(r.collected); }, 0);
+  var totalLeakage   = data.reduce(function(s,r){ return s+safeNum(r.leakage);   }, 0);
+  var totalGenerated = totalCollected + totalLeakage;
+  var totalRecycled  = recycledKgs(data);
+  var efficiency     = totalGenerated > 0 ? totalCollected/totalGenerated*100 : 0;
+  var recycleRate    = totalGenerated > 0 ? totalRecycled /totalGenerated*100 : 0;
+  return { totalGenerated:totalGenerated, totalCollected:totalCollected,
+           totalLeakage:totalLeakage, totalRecycled:totalRecycled,
+           efficiency:efficiency, recycleRate:recycleRate };
+}
+
+// =====================================================================
+//  CHART ENGINE
+// =====================================================================
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+function axisStyle(label) {
+  return {
+    ticks: { color:'#5a7490', font:{size:10} },
+    grid:  { color:'#e3eaf3' },
+    title: { display: !!label, text: label||'', color:'#1a2a3a', font:{size:11} }
+  };
+}
+
+function mkChart(id, type, data, extra) {
+  destroyChart(id);
+  var ctx = document.getElementById(id);
+  if (!ctx) return;
+  var opts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { labels:{ font:{size:11}, color:'#1a2a3a', boxWidth:12 }, position:'bottom' },
+      tooltip:{ backgroundColor:'#0d1b2a', titleFont:{size:12}, bodyFont:{size:11}, padding:10, cornerRadius:6 }
+    },
+    scales: {}
+  };
+  if (extra) {
+    if (extra.indexAxis) opts.indexAxis = extra.indexAxis;
+    if (extra.scales)    Object.assign(opts.scales, extra.scales);
+    if (extra.plugins)   Object.assign(opts.plugins, extra.plugins);
+    if (extra.cutout)    opts.cutout = extra.cutout;
+    if (extra.elements)  opts.elements = extra.elements;
+  }
+  charts[id] = new Chart(ctx, { type:type, data:data, options:opts });
+}
+
+// =====================================================================
+//  RENDER ALL
+// =====================================================================
+function renderAll() {
+  renderKPIs();
+  renderDash1();
+  renderDash2();
+  renderInsights();
+  document.getElementById('kpi-record-count').textContent = filteredData.length + ' records';
+}
+
+// =====================================================================
+//  KPIs
+// =====================================================================
+function renderKPIs() {
+  var k = computeKPIs(filteredData);
+  document.getElementById('kpi-generated').textContent    = fmtKg(k.totalGenerated);
+  document.getElementById('kpi-collected').textContent    = fmtKg(k.totalCollected);
+  document.getElementById('kpi-recycled').textContent     = fmtKg(k.totalRecycled);
+  document.getElementById('kpi-leakage').textContent      = fmtKg(k.totalLeakage);
+  document.getElementById('kpi-efficiency').textContent   = k.efficiency.toFixed(1)+'%';
+  document.getElementById('kpi-recycle-rate').textContent = k.recycleRate.toFixed(1)+'%';
+}
+
+// =====================================================================
+//  DASHBOARD 1
+// =====================================================================
+function renderDash1() {
+  // 1. Generated vs Collected by Location
+  var locs = uniqueVals('location');
+  var genVals=[], colVals=[];
+  locs.forEach(function(loc) {
+    var sub = filteredData.filter(function(r){ return r.location===loc; });
+    var c = sub.reduce(function(s,r){ return s+safeNum(r.collected); },0);
+    var l = sub.reduce(function(s,r){ return s+safeNum(r.leakage);   },0);
+    genVals.push(+(c+l).toFixed(1));
+    colVals.push(+c.toFixed(1));
+  });
+  mkChart('chart-gen-col','bar',{
+    labels: locs,
+    datasets:[
+      { label:'Generated (kgs)', data:genVals, backgroundColor:'rgba(30,136,229,0.75)', borderRadius:4 },
+      { label:'Collected (kgs)', data:colVals, backgroundColor:'rgba(0,191,165,0.75)',  borderRadius:4 }
+    ]
+  },{ scales:{ x:axisStyle(), y:Object.assign(axisStyle('kgs'),{beginAtZero:true}) },
+      plugins:{ legend:{ position:'top', labels:{font:{size:11},color:'#1a2a3a',boxWidth:12} } } });
+
+  // 2. Monthly generation
+  var mmap = {};
+  filteredData.forEach(function(r) {
+    var key = r.year+'-'+String(r.month).padStart(2,'0');
+    mmap[key] = (mmap[key]||0) + safeNum(r.collected) + safeNum(r.leakage);
+  });
+  var mkeys = Object.keys(mmap).sort();
+  var mlabels = mkeys.map(function(k){ var p=k.split('-'); return MONTHS_SHORT[+p[1]-1]+' '+p[0].slice(2); });
+  mkChart('chart-monthly-gen','line',{
+    labels: mlabels,
+    datasets:[{ label:'Generated (kgs)', data:mkeys.map(function(k){ return +mmap[k].toFixed(1); }),
+      borderColor:'#1e88e5', backgroundColor:'rgba(30,136,229,0.15)',
+      fill:true, tension:0.35, pointRadius:3, pointHoverRadius:6 }]
+  },{ scales:{ x:Object.assign(axisStyle(),{ticks:{maxRotation:45,font:{size:9}}}),
+               y:Object.assign(axisStyle('kgs'),{beginAtZero:true}) },
+      plugins:{ legend:{ display:false } } });
+
+  // 3. Plastic distribution (donut)
+  var pmap = {};
+  filteredData.forEach(function(r) {
+    if (r.plastic==='Unknown') return;
+    pmap[r.plastic] = (pmap[r.plastic]||0) + safeNum(r.collected) + safeNum(r.leakage);
+  });
+  var pent = sortedEntries(pmap);
+  mkChart('chart-plastic-dist','doughnut',{
+    labels: pent.map(function(e){ return e[0]; }),
+    datasets:[{ data:pent.map(function(e){ return +e[1].toFixed(1); }),
+      backgroundColor:P_MULTI, borderWidth:2, borderColor:'#fff' }]
+  },{ cutout:'55%', plugins:{ legend:{ position:'right', labels:{font:{size:11},color:'#1a2a3a',boxWidth:12} } } });
+
+  // 4. Recycled vs disposal (donut)
+  var dgroups = {};
+  filteredData.forEach(function(r) {
+    var d = r.disposal;
+    dgroups[d] = (dgroups[d]||0) + safeNum(r.collected);
+  });
+  var dent = Object.keys(dgroups).filter(function(k){ return dgroups[k]>0; }).map(function(k){ return [k,dgroups[k]]; });
+  var dColors = ['#4caf50','#ff9800','#ef5350','#9c27b0','#1e88e5','#607d8b'];
+  mkChart('chart-recycled-pie','doughnut',{
+    labels: dent.map(function(e){ return e[0]; }),
+    datasets:[{ data:dent.map(function(e){ return +e[1].toFixed(1); }),
+      backgroundColor:dColors, borderWidth:2, borderColor:'#fff' }]
+  },{ cutout:'55%', plugins:{ legend:{ position:'right', labels:{font:{size:11},color:'#1a2a3a',boxWidth:12} } } });
+
+  // 5. Leakage trend (area by year)
+  var years = [];
+  filteredData.forEach(function(r){ if (years.indexOf(r.year)<0) years.push(r.year); });
+  years.sort();
+  var yColors = ['rgba(30,136,229,0.65)','rgba(0,191,165,0.65)','rgba(255,152,0,0.65)'];
+  var yBorders = ['#1e88e5','#00bfa5','#ff9800'];
+  var ltDatasets = years.map(function(yr,i) {
+    var vals = new Array(12).fill(null);
+    filteredData.filter(function(r){ return r.year===yr; }).forEach(function(r) {
+      var idx = r.month-1;
+      vals[idx] = (vals[idx]||0) + safeNum(r.leakage);
+    });
+    return { label:String(yr), data:vals,
+      borderColor:yBorders[i%3], backgroundColor:yColors[i%3],
+      fill:true, tension:0.35, pointRadius:3, spanGaps:true };
+  });
+  mkChart('chart-leakage-trend','line',{
+    labels: MONTHS_SHORT,
+    datasets: ltDatasets
+  },{ scales:{ x:axisStyle(), y:Object.assign(axisStyle('Leakage (kgs)'),{beginAtZero:true}) },
+      plugins:{ legend:{ position:'top', labels:{font:{size:11},color:'#1a2a3a',boxWidth:12} } } });
+}
+
+// =====================================================================
+//  DASHBOARD 2
+// =====================================================================
+function renderDash2() {
+  // A1. Gen by location (horizontal bar)
+  var lgmap = groupBy(filteredData,'location',function(r){ return safeNum(r.collected)+safeNum(r.leakage); });
+  var lgent = sortedEntries(lgmap);
+  mkChart('chart-loc-gen','bar',{
+    labels: lgent.map(function(e){ return e[0]; }),
+    datasets:[{ label:'Generated (kgs)', data:lgent.map(function(e){ return +e[1].toFixed(1); }),
+      backgroundColor:P_BLUE, borderRadius:4 }]
+  },{ indexAxis:'y', scales:{ x:Object.assign(axisStyle('kgs'),{beginAtZero:true}), y:axisStyle() },
+      plugins:{ legend:{ display:false } } });
+
+  // A2. Leakage by location
+  var llmap = groupBy(filteredData,'location',function(r){ return safeNum(r.leakage); });
+  var llent = sortedEntries(llmap);
+  var llColors = llent.map(function(_,i){ return i===0?'#ef5350':'rgba(239,83,80,0.55)'; });
+  mkChart('chart-loc-leak','bar',{
+    labels: llent.map(function(e){ return e[0]; }),
+    datasets:[{ label:'Leakage (kgs)', data:llent.map(function(e){ return +e[1].toFixed(1); }),
+      backgroundColor:llColors, borderRadius:4 }]
+  },{ indexAxis:'y', scales:{ x:Object.assign(axisStyle('kgs'),{beginAtZero:true}), y:axisStyle() },
+      plugins:{ legend:{ display:false } } });
+
+  // A3. Top 10 hotspots
+  var top10 = filteredData.slice().sort(function(a,b){ return safeNum(b.leakage)-safeNum(a.leakage); }).slice(0,10);
+  mkChart('chart-hotspot','bar',{
+    labels: top10.map(function(r){ return r.location+' ('+r.id+')'; }),
+    datasets:[{ label:'Leakage (kgs)', data:top10.map(function(r){ return safeNum(r.leakage); }),
+      backgroundColor:'rgba(239,83,80,0.75)', borderRadius:4 }]
+  },{ indexAxis:'y',
+      scales:{ x:Object.assign(axisStyle('kgs'),{beginAtZero:true}),
+               y:{ ticks:{font:{size:9}}, grid:{color:'#e3eaf3'} } },
+      plugins:{ legend:{ display:false } } });
+
+  // A4. Risk by location (stacked)
+  var rLocs   = uniqueVals('location');
+  var rLevels = ['Critical','High','Medium','Low'];
+  var rColors = ['#ef5350','#ff9800','#fdd835','#4caf50'];
+  var rDatasets = rLevels.map(function(level,i) {
+    return {
+      label: level,
+      data: rLocs.map(function(loc) {
+        return filteredData.filter(function(r){ return r.location===loc && r.risk===level; }).length;
+      }),
+      backgroundColor: rColors[i],
+      stack: 's'
+    };
+  });
+  mkChart('chart-risk-loc','bar',{ labels:rLocs, datasets:rDatasets },
+    { scales:{ x:axisStyle(), y:Object.assign(axisStyle('Records'),{beginAtZero:true}) },
+      plugins:{ legend:{ position:'top', labels:{font:{size:11},color:'#1a2a3a',boxWidth:12} } } });
+
+  // B1. Monthly leakage totals
+  var monlk = {};
+  filteredData.forEach(function(r){ monlk[r.month]=(monlk[r.month]||0)+safeNum(r.leakage); });
+  var monVals = Array.from({length:12},function(_,i){ return +((monlk[i+1]||0)).toFixed(1); });
+  var maxMon = Math.max.apply(null, monVals);
+  mkChart('chart-monthly-leak','bar',{
+    labels: MONTHS_SHORT,
+    datasets:[{ label:'Leakage (kgs)', data:monVals,
+      backgroundColor:monVals.map(function(v){ return v===maxMon?'#ef5350':'rgba(239,83,80,0.5)'; }),
+      borderRadius:4 }]
+  },{ scales:{ x:axisStyle(), y:Object.assign(axisStyle('kgs'),{beginAtZero:true}) },
+      plugins:{ legend:{ display:false } } });
+
+  // B2. Yearly comparison
+  var years3 = [2023,2024,2025];
+  var yGen=[], yCol=[], yLeak=[];
+  years3.forEach(function(yr) {
+    var sub = filteredData.filter(function(r){ return r.year===yr; });
+    var c = sub.reduce(function(s,r){ return s+safeNum(r.collected); },0);
+    var l = sub.reduce(function(s,r){ return s+safeNum(r.leakage);   },0);
+    yGen.push(+(c+l).toFixed(1)); yCol.push(+c.toFixed(1)); yLeak.push(+l.toFixed(1));
+  });
+  mkChart('chart-yearly','bar',{
+    labels: ['2023','2024','2025'],
+    datasets:[
+      { label:'Generated', data:yGen,  backgroundColor:'rgba(30,136,229,0.7)',  borderRadius:4 },
+      { label:'Collected', data:yCol,  backgroundColor:'rgba(0,191,165,0.7)',   borderRadius:4 },
+      { label:'Leaked',    data:yLeak, backgroundColor:'rgba(239,83,80,0.7)',   borderRadius:4 }
+    ]
+  },{ scales:{ x:axisStyle(), y:Object.assign(axisStyle('kgs'),{beginAtZero:true}) },
+      plugins:{ legend:{ position:'top', labels:{font:{size:11},color:'#1a2a3a',boxWidth:12} } } });
+
+  // B3. Seasonal
+  var qMap = {Q1:[1,2,3],Q2:[4,5,6],Q3:[7,8,9],Q4:[10,11,12]};
+  var qVals = Object.keys(qMap).map(function(q) {
+    var sub = filteredData.filter(function(r){ return qMap[q].indexOf(r.month)>-1; });
+    return sub.length ? +(sub.reduce(function(s,r){ return s+safeNum(r.leakage); },0)/sub.length).toFixed(1) : 0;
+  });
+  mkChart('chart-seasonal','bar',{
+    labels:['Q1 (Jan\u2013Mar)','Q2 (Apr\u2013Jun)','Q3 (Jul\u2013Sep)','Q4 (Oct\u2013Dec)'],
+    datasets:[{ label:'Avg Leakage (kgs)', data:qVals,
+      backgroundColor:['rgba(30,136,229,0.7)','rgba(0,191,165,0.7)','rgba(255,152,0,0.7)','rgba(156,39,176,0.7)'],
+      borderRadius:4 }]
+  },{ scales:{ x:axisStyle(), y:Object.assign(axisStyle('Avg kgs'),{beginAtZero:true}) },
+      plugins:{ legend:{ display:false } } });
+
+  // B4. YoY leakage
+  var yoYears = [];
+  filteredData.forEach(function(r){ if (yoYears.indexOf(r.year)<0) yoYears.push(r.year); });
+  yoYears.sort();
+  var yoColors = ['#1e88e5','#00bfa5','#ff9800'];
+  var yoDatasets = yoYears.map(function(yr,i) {
+    var vals = new Array(12).fill(null);
+    filteredData.filter(function(r){ return r.year===yr; }).forEach(function(r) {
+      vals[r.month-1] = (vals[r.month-1]||0) + safeNum(r.leakage);
+    });
+    return { label:String(yr), data:vals, borderColor:yoColors[i%3],
+             backgroundColor:'transparent', tension:0.3, pointRadius:3, spanGaps:true };
+  });
+  mkChart('chart-yoy','line',{ labels:MONTHS_SHORT, datasets:yoDatasets },
+    { scales:{ x:axisStyle(), y:Object.assign(axisStyle('Leakage kgs'),{beginAtZero:true}) },
+      plugins:{ legend:{ position:'top', labels:{font:{size:11},color:'#1a2a3a',boxWidth:12} } } });
+
+  // C1. Leakage by type
+  var tlmap = groupBy(filteredData.filter(function(r){ return r.plastic!=='Unknown'; }),
+    'plastic', function(r){ return safeNum(r.leakage); });
+  var tlent = sortedEntries(tlmap);
+  mkChart('chart-type-leak','bar',{
+    labels: tlent.map(function(e){ return e[0]; }),
+    datasets:[{ label:'Leakage (kgs)', data:tlent.map(function(e){ return +e[1].toFixed(1); }),
+      backgroundColor:P_MULTI, borderRadius:4 }]
+  },{ indexAxis:'y', scales:{ x:Object.assign(axisStyle('kgs'),{beginAtZero:true}), y:axisStyle() },
+      plugins:{ legend:{ display:false } } });
+
+  // C2. Generation by type
+  var tgmap = groupBy(filteredData.filter(function(r){ return r.plastic!=='Unknown'; }),
+    'plastic', function(r){ return safeNum(r.collected)+safeNum(r.leakage); });
+  var tgent = sortedEntries(tgmap);
+  mkChart('chart-type-gen','bar',{
+    labels: tgent.map(function(e){ return e[0]; }),
+    datasets:[{ label:'Generated (kgs)', data:tgent.map(function(e){ return +e[1].toFixed(1); }),
+      backgroundColor:P_TEAL, borderRadius:4 }]
+  },{ indexAxis:'y', scales:{ x:Object.assign(axisStyle('kgs'),{beginAtZero:true}), y:axisStyle() },
+      plugins:{ legend:{ display:false } } });
+
+  // C3. Recycled vs Leaked by type
+  var types = uniqueVals('plastic').filter(function(p){ return p!=='Unknown'; });
+  var trRec = types.map(function(t) {
+    return +filteredData.filter(function(r){ return r.plastic===t && r.disposal==='Recycling'; })
+                        .reduce(function(s,r){ return s+safeNum(r.collected); },0).toFixed(1);
+  });
+  var trLeak = types.map(function(t) {
+    return +filteredData.filter(function(r){ return r.plastic===t; })
+                        .reduce(function(s,r){ return s+safeNum(r.leakage); },0).toFixed(1);
+  });
+  mkChart('chart-type-rl','bar',{
+    labels: types,
+    datasets:[
+      { label:'Recycled (kgs)', data:trRec,  backgroundColor:'rgba(76,175,80,0.75)',  borderRadius:4 },
+      { label:'Leaked (kgs)',   data:trLeak, backgroundColor:'rgba(239,83,80,0.75)',  borderRadius:4 }
+    ]
+  },{ scales:{
+        x:{ ticks:{font:{size:9}}, grid:{color:'#e3eaf3'} },
+        y:Object.assign(axisStyle('kgs'),{beginAtZero:true}) },
+      plugins:{ legend:{ position:'top', labels:{font:{size:11},color:'#1a2a3a',boxWidth:12} } } });
+
+  // Hotspot table
+  var sorted = filteredData.slice().sort(function(a,b){ return safeNum(b.leakage)-safeNum(a.leakage); }).slice(0,50);
+  var tbody = document.getElementById('hotspot-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = sorted.map(function(r,i) {
+    var riskCls = 'risk-' + r.risk.toLowerCase();
+    return '<tr>' +
+      '<td>'+(i+1)+'</td>' +
+      '<td>'+r.id+'</td>' +
+      '<td>'+r.date.toISOString().slice(0,10)+'</td>' +
+      '<td>'+r.location+'</td>' +
+      '<td>'+r.plastic+'</td>' +
+      '<td>'+(r.collected!==null?r.collected.toFixed(1):'N/A')+'</td>' +
+      '<td><strong>'+(r.leakage!==null?r.leakage.toFixed(1):'N/A')+'</strong></td>' +
+      '<td>'+r.disposal+'</td>' +
+      '<td><span class="risk-badge '+riskCls+'">'+r.risk+'</span></td>' +
+      '</tr>';
+  }).join('');
+}
+
+// =====================================================================
+//  INSIGHTS PAGE
+// =====================================================================
+function renderInsights() {
+  var data = filteredData;
+  if (!data.length) {
+    document.getElementById('insights-grid').innerHTML = '<div style="padding:30px;text-align:center;color:var(--muted)">No data matches current filters. Reset filters to view insights.</div>';
+    document.getElementById('reco-list').innerHTML = '';
+    document.getElementById('dq-content').innerHTML = '';
+    return;
+  }
+
+  var locLeak   = groupBy(data, 'location', function(r){ return safeNum(r.leakage); });
+  var topLocs   = sortedEntries(locLeak, 3);
+
+  var typeLeak  = groupBy(data.filter(function(r){ return r.plastic!=='Unknown'; }),
+    'plastic', function(r){ return safeNum(r.leakage); });
+  var topTypes  = sortedEntries(typeLeak, 3);
+
+  var monLeak   = {};
+  data.forEach(function(r){ monLeak[r.month]=(monLeak[r.month]||0)+safeNum(r.leakage); });
+  var topMons   = sortedEntries(monLeak, 3).map(function(e){ return [MONTHS_SHORT[+e[0]-1], e[1]]; });
+
+  var locEffArr = uniqueVals('location').map(function(loc) {
+    var sub = data.filter(function(r){ return r.location===loc; });
+    var c   = sub.reduce(function(s,r){ return s+safeNum(r.collected); },0);
+    var l   = sub.reduce(function(s,r){ return s+safeNum(r.leakage);   },0);
+    var g   = c+l;
+    return { loc:loc, eff:g>0?c/g*100:null };
+  }).filter(function(e){ return e.eff!==null; }).sort(function(a,b){ return a.eff-b.eff; }).slice(0,3);
+
+  var critCount  = data.filter(function(r){ return r.risk==='Critical'; }).length;
+  var kpis       = computeKPIs(data);
+
+  var cards = [
+    {
+      cls:'danger', title:'&#128308; Top Leakage Locations',
+      items: topLocs.map(function(e){ return { label:e[0], val:fmtKg(e[1]), cls:'badge-red' }; })
+    },
+    {
+      cls:'warn', title:'&#9888;&#65039; Highest-Leakage Plastic Types',
+      items: topTypes.map(function(e){ return { label:e[0], val:fmtKg(e[1]), cls:'badge-orange' }; })
+    },
+    {
+      cls:'', title:'&#128198; Peak Leakage Months',
+      items: topMons.map(function(e){ return { label:e[0], val:fmtKg(e[1]), cls:'badge-red' }; })
+    },
+    {
+      cls:'info', title:'&#128201; Poorest Collection Efficiency',
+      items: locEffArr.map(function(e){ return { label:e.loc, val:e.eff.toFixed(1)+'%', cls:'badge-orange' }; })
+    },
+    {
+      cls:'danger', title:'&#128680; Critical Risk Records',
+      items:[{ label:critCount+' records flagged Critical',
+               val:(critCount/data.length*100).toFixed(1)+'% of total', cls:'badge-red' }]
+    },
+    {
+      cls:'info', title:'&#9851; Recycling Performance',
+      items:[
+        { label:'Recycling Rate',          val:kpis.recycleRate.toFixed(1)+'%',
+          cls:kpis.recycleRate<20?'badge-red':'badge-green' },
+        { label:'Collection Efficiency',   val:kpis.efficiency.toFixed(1)+'%',
+          cls:kpis.efficiency<70?'badge-orange':'badge-green' }
+      ]
+    }
+  ];
+
+  document.getElementById('insights-grid').innerHTML = cards.map(function(c) {
+    return '<div class="insight-card '+c.cls+'">' +
+      '<h4>'+c.title+'</h4>' +
+      c.items.map(function(it) {
+        return '<div class="insight-item"><span>'+it.label+'</span>' +
+               '<span class="insight-badge '+it.cls+'">'+it.val+'</span></div>';
+      }).join('') +
+      '</div>';
+  }).join('');
+
+  // Data quality table
+  var nullC  = allData.filter(function(r){ return r.collected===null; }).length;
+  var nullL  = allData.filter(function(r){ return r.leakage===null;   }).length;
+  var unkP   = allData.filter(function(r){ return r.plastic==='Unknown'; }).length;
+  document.getElementById('dq-content').innerHTML =
+    '<table class="dq-table">' +
+    '<tr><th>Issue</th><th>Records</th><th>Action Taken</th></tr>' +
+    '<tr><td>Mixed date formats (YYYY-MM-DD &amp; M/D/YYYY)</td><td>2</td><td>Both formats normalised to JavaScript Date objects; no records dropped due to date format</td></tr>' +
+    '<tr><td>Inconsistent location names (case, typos, extra spaces)</td><td>~12 variants</td><td>Trimmed, title-cased; fixed: Ameerpt&#8594;Ameerpet, Banjra Hills&#8594;Banjara Hills, LB&nbsp;&nbsp;Nagar&#8594;LB Nagar, banjara hills/BANJARA HILLS&#8594;Banjara Hills</td></tr>' +
+    '<tr><td>Inconsistent disposal methods (case)</td><td>~5 variants</td><td>Normalised: landfill&#8594;Landfill, RECYCLING&#8594;Recycling, Burning &#8594;Burning, Burning (trailing space)</td></tr>' +
+    '<tr><td>Inconsistent risk levels (case, typo)</td><td>3 variants</td><td>high&#8594;High, Critcal&#8594;Critical</td></tr>' +
+    '<tr><td>Rainfall value = "??"</td><td>1 (REC-1036)</td><td>Treated as null &mdash; excluded from rainfall stats; no imputation applied</td></tr>' +
+    '<tr><td>Plastic Type = "N/A"</td><td>'+unkP+'</td><td>Classified as "Unknown"; excluded from plastic-type charts, included in totals</td></tr>' +
+    '<tr><td>Duplicate Record IDs (REC-1024 appears 3&times;)</td><td>3</td><td>Retained as separate events (each has different date/location); ID alone is not a unique key</td></tr>' +
+    '<tr><td>Null Waste_Collected_kgs</td><td>'+nullC+'</td><td>Treated as 0 in aggregations; shown as N/A in table</td></tr>' +
+    '<tr><td>Null Waste_Leakage_kgs</td><td>'+nullL+'</td><td>Same as above</td></tr>' +
+    '<tr><td>Column "Waste_Generated_kgs" absent from dataset</td><td>N/A</td><td>Derived: Generated = Collected + Leakage (standard industry approach)</td></tr>' +
+    '<tr><td>Column "Waste_Recycled_kgs" absent from dataset</td><td>N/A</td><td>Inferred from records where Disposal_Method = "Recycling"; Recycled &#8776; Waste_Collected where disposal is Recycling</td></tr>' +
+    '</table>';
+
+  // Recommendations
+  var worstLoc  = topLocs[0]    ? topLocs[0][0]            : 'N/A';
+  var worstType = topTypes[0]   ? topTypes[0][0]            : 'N/A';
+  var worstMon  = topMons[0]    ? topMons[0][0]             : 'N/A';
+  var poorLoc   = locEffArr[0]  ? locEffArr[0].loc          : 'N/A';
+  var poorEff   = locEffArr[0]  ? locEffArr[0].eff.toFixed(1)+'%' : 'N/A';
+
+  var recos = [
+    '<strong>'+worstLoc+'</strong> has the highest cumulative plastic leakage. Deploy additional waste collection points, enforcement patrols and community drives immediately in this area.',
+    '<strong>'+worstType+'</strong> contributes most to leakage. Targeted Extended Producer Responsibility (EPR) schemes and segregated collection programmes for this plastic category should be introduced.',
+    'Leakage peaks in <strong>'+worstMon+'</strong>. Pre-position extra waste collection capacity and launch awareness campaigns before this month each year.',
+    '<strong>'+poorLoc+'</strong> has the lowest collection efficiency ('+poorEff+'). Prioritise infrastructure upgrades: formal collection vehicles, transfer stations and trained waste management personnel.',
+    'Overall recycling rate is <strong>'+kpis.recycleRate.toFixed(1)+'%</strong>. '+(kpis.recycleRate<20?'This is critically low. Establish formal Material Recovery Facilities (MRFs) and incentivise recycling partnerships with industry.':'Continue improving recycling infrastructure to reach 30%+ consistently.'),
+    critCount+' records ('+( critCount/data.length*100).toFixed(1)+'%) are classified as <strong>Critical risk</strong>. Conduct urgent environmental audits at the corresponding sites and implement containment barriers near water bodies.',
+    '<strong>Open Dumping and Burning</strong> disposal methods are still in active use. Phase these out through regulatory enforcement and replace with engineered landfills and composting facilities.',
+    'Invest in <strong>IoT-based waste monitoring sensors</strong> at the top leakage hotspots to enable rapid-response collection and reduce environmental contamination of nearby water bodies.'
+  ];
+  document.getElementById('reco-list').innerHTML = recos.map(function(r) {
+    return '<li>'+r+'</li>';
+  }).join('');
+}
+
+// =====================================================================
+//  NAVIGATION
+// =====================================================================
+var PAGE_TITLES = {
+  dash1:    'Overview Dashboard',
+  dash2:    'Detailed Analysis',
+  insights: 'Insights & Recommendations'
+};
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
+  document.getElementById('page-'+id).classList.add('active');
+  var navEl = document.querySelector('[data-page="'+id+'"]');
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('page-title').textContent = PAGE_TITLES[id];
+  window.scrollTo(0,0);
+  closeSidebar();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('show');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('show');
+}
+
+// =====================================================================
+//  FILE UPLOAD
+// =====================================================================
+function handleFileUpload(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  if (file.name.match(/\.xlsx?$/i)) {
+    showToast('⚠️ XLSX is not supported directly. Please save your file as CSV first.');
+    event.target.value = '';
+    return;
+  }
+  var reader = new FileReader();
+  reader.onload = function(e) { loadCSVText(e.target.result); };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function updateBanner(title, detail) {
+  document.getElementById('status-title').textContent  = title;
+  document.getElementById('status-detail').textContent = detail;
+}
+
+// =====================================================================
+//  CSV DOWNLOAD
+// =====================================================================
+function downloadCSV() {
+  if (!filteredData.length) { showToast('No data to export.'); return; }
+  var headers = ['Record_ID','Date','Location','Plastic_Type','Waste_Collected_kgs',
+    'Waste_Leakage_kgs','Waste_Generated_kgs','Disposal_Method','Nearby_Water_Body','Rainfall','Risk_Level'];
+  var rows = filteredData.map(function(r) {
+    return [
+      r.id,
+      r.date.toISOString().slice(0,10),
+      r.location, r.plastic,
+      r.collected !== null ? r.collected : '',
+      r.leakage   !== null ? r.leakage   : '',
+      (safeNum(r.collected)+safeNum(r.leakage)).toFixed(1),
+      r.disposal, r.waterBody,
+      r.rainfall  !== null ? r.rainfall  : '',
+      r.risk
+    ];
+  });
+  var csv = [headers].concat(rows).map(function(row) {
+    return row.map(function(v){ return '"'+String(v).replace(/"/g,'""')+'"'; }).join(',');
+  }).join('\n');
+  var blob = new Blob([csv], { type:'text/csv' });
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href = url; a.download = 'plastic_leakage_filtered_'+Date.now()+'.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Exported ' + filteredData.length + ' records');
+}
+
+// =====================================================================
+//  TOAST
+// =====================================================================
+function showToast(msg, ms) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(function(){ t.style.display = 'none'; }, ms||3000);
+}
+
+// =====================================================================
+//  RESPONSIVE SIDEBAR FIX
+// =====================================================================
+(function() {
+  var style = document.createElement('style');
+  style.textContent =
+    '@media(max-width:900px){' +
+    '#sidebar.open{transform:translateX(0)!important}' +
+    '#sidebar{transform:translateX(-100%)!important}' +
+    '#main{margin-left:0!important}' +
+    '.hamburger{display:flex!important}' +
+    '.chart-grid-2,.chart-grid-3{grid-template-columns:1fr!important}' +
+    '}';
+  document.head.appendChild(style);
+})();
+
+// =====================================================================
+//  BOOT
+// =====================================================================
+document.addEventListener('DOMContentLoaded', function() {
+  loadCSVText(RAW_CSV);
+});
+</script>
+</body>
+</html>
