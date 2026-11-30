@@ -1,0 +1,101 @@
+Record_ID,Date,Location,Plastic_Type,Waste_Collected_kgs,Waste_Leakage_kgs,Disposal_Method,Nearby_Water_Body,Rainfall,Risk_Level
+REC-1001,23-10-2023,Mehdipatnam,PP,137.1,74,Landfill,Musi River,27.3,High
+REC-1002,07-08-2023,Charminar,HDPE,149.6,40.6,Open Dumping,Durgam Cheruvu,171.4,Low
+REC-1003,25-06-2023,Banjara Hills,MLP,141.4,30.4,Recycling,Hussain Sagar,51.8,High
+REC-1004,24-10-2023,Mehdipatnam,PP,141.3,56.7,Landfill,Hussain Sagar,59.2,Medium
+REC-1005,24-08-2023, banjara hills ,Mixed Plastic,154.9,69.1,Composting,Hussain Sagar,76.3,Critical
+REC-1006,28-04-2024,Mehdipatnam,Mixed Plastic,82.4,25.3,Burning,Osman Sagar,109.1,Medium
+REC-1007,03-02-2024,Mehdipatnam,PET Bottle,121.6,48.1,Open Dumping,Durgam Cheruvu,107.2,Low
+REC-1008,10-12-2024,Ameerpet,HDPE ,131.1,56.6,Composting,No Water Body,239,Critical
+REC-1009,12-05-2023,Banjara Hills,PET Bottle,174.6,91.7,Recycling,Osman Sagar,211.3,high
+REC-1010,23-09-2024,LB Nagar,MLP,100.3,16.2,Burning,Durgam Cheruvu,105.3,Low
+REC-1011,10-10-2023,Kukatpally,PET Bottle,105.6,51.8,Recycling,Nala,36.4,High
+REC-1012,18-05-2025,Banjra Hills,PET Bottle,170.6,20.2,Composting,Musi River,65.9,High
+REC-1013,10/24/2024,Kukatpally,LDPE Film,127.1,16.7,Landfill,Musi River,123.8,High
+REC-1014,20-09-2023,Secunderabad,Mixed Plastic,104.6,18.9,Recycling,Musi River,61.1,Critical
+REC-1015,06-01-2025,Mehdipatnam,MixedPlastic,60.7,24.1,Burning,No Water Body,63.8,Critical
+REC-1016,11-10-2025,Banjara Hills,PET Bottle,100.7,20.1,Recycling,Musi River,135.4,Medium
+REC-1017,04-05-2023,Ameerpet,Mixed Plastic,55.6,16.6,Recycling,Hussain Sagar,150.4,High
+REC-1018,27-05-2025,Mehdipatnam,LDPE Film,78.2,32.6,Burning,Nala,630.8,High
+REC-1019,18-08-2025,Ameerpt,HDPE,34.9,5.8,Landfill,Nala,135.9,Low
+REC-1020,12-01-2025,Kukatpally,MLP,26.8,6.3,Landfill,Hussain Sagar,244.3,Low
+REC-1021,15-02-2024,Jubilee Hills,LDPE Film,41.6,0,Recycling,Durgam Cheruvu,219.4,Critical
+REC-1022,10-04-2025,Kukatpally,HDPE,23.4,0,Burning,Durgam Cheruvu,171.4,Critical
+REC-1023,28-11-2024,Ameerpet,MLP,55.8,21.9,Composting,Hussain Sagar,175.4,High
+REC-1024,02-12-2023,Banjara Hills,LDPE Film,57,29.3,Landfill,No Water Body,35.7,Low
+REC-1024,21-08-2023,Mehdipatnam,Mixed Plastic,67.8,22.1,Burning,Durgam Cheruvu,10.4,Critical
+REC-1026,06-07-2024,Secunderabad,MLP,104.3,21.8,Composting,No Water Body,117.9,Medium
+REC-1027,28-12-2023,Secunderabad,HDPE,175.9,93.2,Burning,Nala,156.2,High
+REC-1028,06-03-2025,LB Nagar,Mixed Plastic,143,26.4,Composting,Hussain Sagar,69.1,High
+REC-1029,21-01-2023,Ameerpet,pet bottle,96.7,29,Composting,Hussain Sagar,174.4,Medium
+REC-1030,22-08-2024,LB Nagar,PP,145.2,51.4,Open Dumping,Musi River,79.4,Low
+REC-1031,28-03-2025,Mehdipatnam,Mixed Plastic,82.9,33.6,landfill,Nala,33.8,Critical
+REC-1032,27-01-2023,Ameerpet,PP,109.1,33.4,Landfill,Musi River,23.7,Critical
+REC-1033,03-05-2025,BANJARA HILLS,HDPE,141.8,50,Landfill,Durgam Cheruvu,181.6,High
+REC-1034,02-04-2023,Charminar,PP,83.6,14.7,Composting,No Water Body,155.2,Medium
+REC-1035,09-05-2024,Charminar,PET Bottle,91.9,16.6,Open Dumping,No Water Body,242.4,High
+REC-1036,20-05-2025,Jubilee Hills,LDPE Film,164.4,28.6,Landfill,Osman Sagar,??,High
+REC-1037,20-10-2023,Jubilee Hills,PET Bottle,80.5,34.5,Landfill,Durgam Cheruvu,75.3,High
+REC-1038,09-11-2023,Kukatpally,LDPE Film,32.3,17.3,Composting,Hussain  Sagar,132,Critical
+REC-1039,2/17/2023,Jubilee Hills,PET Bottle,97.8,10,Composting,Musi River,21.5,Low
+REC-1040,24-04-2025,LB Nagar,LDPE Film,152.6,57.1,Landfill,Nala,190.1,Low
+REC-1041,22-12-2023,LB Nagar,LDPE Film,98.1,24.8,Burning,Durgam Cheruvu,67.1,High
+REC-1042,17-02-2025,Secunderabad,HDPE,130.8,0,Open Dumping,Hussain Sagar,137.3,Low
+REC-1043,17-05-2023,Banjara Hills,PET Bottle,31.1,14.2,Composting,Osman Sagar,144.7,Low
+REC-1044,26-06-2024,Charminar,Mixed Plastic,23.3,34.3,Burning ,No Water Body,19.9,Low
+REC-1045,05-10-2024,Kukatpally,HDPE,141.1,67.6,Open Dumping,Musi River,187.8,Low
+REC-1046,20-12-2025,Banjara Hills,PET Bottle,138.9,20.7,Recycling,Hussain Sagar,146.4,Medium
+REC-1047,19-08-2025,Charminar,LDPE Film,94.4,30.4,Burning,Hussain Sagar,45.3,Critical
+REC-1048,11-05-2025,Secunderabad,PP,137.4,18.2,Open Dumping,No Water Body,76.2,High
+REC-1049,26-05-2025,Kukatpally,MLP,123.8,48.3,Recycling,Nala,123,Medium
+REC-1024,25-10-2025,Mehdipatnam,HDPE,40.1,21.8,Recycling,Osman Sagar,125.7,Low
+REC-1051,03-12-2024,Kukatpally,PP,76.7,26.3,Open Dumping,No Water Body,68,Critical
+REC-1052,01-11-2025,Charminar,HDPE,100.1,25.9,Composting,No Water Body,245.5,Critical
+REC-1053,23-01-2025,Mehdipatnam,PP,59.8,15.4,Landfill,Osman Sagar,202.6,High
+REC-1054,09-12-2023,LB Nagar,N/A,54.8,17.5,Open Dumping,Durgam Cheruvu,56.9,Critical
+REC-1055,13-06-2025,Charminar,PET Bottle,166.9,87.6,Burning,Durgam Cheruvu,240.6,Critical
+REC-1056,03-02-2025,Banjara Hills,MLP,96.6,29.2,Landfill,Osman Sagar,190.6,Medium
+REC-1057,21-01-2024,Mehdipatnam,LDPE Film,23.6,9.8,Recycling,No Water Body,145.2,High
+REC-1058,22-08-2025,Secunderabad,PP,156.5,22.6,Landfill,Osman Sagar,165.1,Critical
+REC-1059,07-01-2023,Secunderabad,MLP,56.6,27.6,Composting,Durgam Cheruvu,108.6,Medium
+REC-1060,22-01-2023,Mehdipatnam,PP,46.1,22.4,Composting,No Water Body,54.8,Low
+REC-1061,28-11-2023,Banjara Hills,MLP,121.4,45.7,Landfill,No Water Body,45.6,Critical
+REC-1062,23-04-2025,Charminar,LDPE Film,170.8,73.2,Open Dumping,Durgam Cheruvu,176.3,Critical
+REC-1063,26-03-2023,Ameerpet,LDPE Film,43.3,0,Composting,Osman Sagar,122,Low
+REC-1064,21-02-2023,Jubilee Hills,PP,152.2,23,Landfill,Durgam Cheruvu,247.5,Medium
+REC-1065,12-12-2024,Secunderabad,LDPE Film,166.7,90.1,Recycling,Musi River,27.8,Medium
+REC-1066,03-02-2024,Secunderabad,Mixed Plastic,77.8,56.4,Open Dumping,Durgam Cheruvu,144.1,Low
+REC-1067,17-07-2024,Banjara Hills,MLP,150.9,58.5,Composting,Durgam Cheruvu,188.9,High
+REC-1068,15-11-2023,LB  Nagar,HDPE,44.9,5.5,Burning,Hussain Sagar,106.6,Critical
+REC-1069,03-05-2024,Charminar,PET Bottle,97.4,28.7,Landfill,Osman Sagar,68.2,Critical
+REC-1070,20-11-2025,Jubilee Hills,MLP,141.2,31.7,Landfill,Hussain Sagar,178.6,High
+REC-1071,08-11-2024,LB Nagar,PP,52.7,26.8,Burning,Hussain Sagar,73.2,Critical
+REC-1072,24-10-2025,Banjara Hills,LDPE Film,102,22.7,Landfill,No Water Body,34.5,Medium
+REC-1073,01-11-2024,Secunderabad,PET Bottle,44.9,19,Open Dumping,Musi River,200.8,Low
+REC-1074,01-05-2025,LB Nagar,Mixed Plastic,128.6,69.3,Burning,Nala,145.4,High
+REC-1075,03-09-2023,Secunderabad,Mixed Plastic,96,50.2,Burning,Nala,119.1,Medium
+REC-1076,28-10-2025,Kukatpally,MLP,78.4,33.2,Burning,Hussain Sagar,68.9,Low
+REC-1077,28-12-2023,Mehdipatnam,LDPE  Film,105.4,19.8,Landfill,Durgam Cheruvu,153.8,Low
+REC-1078,07-05-2024,Ameerpet,LDPE Film,59.9,18.9,Landfill,Musi River,95.9,Critical
+REC-1079,17-04-2025,Banjara Hills,MLP,171.9,71.2,Landfill,Hussain Sagar,141.5,Low
+REC-1080,27-11-2023,Ameerpet,PP,31.7,12.9,Recycling,Hussain Sagar,238.5,Critical
+REC-1081,22-01-2025,Secunderabad,PP,154,17.6,Open Dumping,Durgam Cheruvu,172.3,Medium
+REC-1082,15-11-2025,Ameerpet,PET Bottle,138.7,68.5,RECYCLING,No Water Body,166.2,Low
+REC-1083,26-09-2023,Secunderabad,Mixed Plastic,177.5,40.2,Open Dumping,Durgam Cheruvu,70.9,Critical
+REC-1084,28-01-2025,Charminar,Mixed Plastic,66.1,0,Open Dumping,Hussain Sagar,10.2,Critical
+REC-1085,12-10-2023,charminar,PET Bottle,28.3,4.5,Composting,Musi River,222.5,Low
+REC-1086,17-03-2024,Kukatpally,HDPE,34.6,12.4,Burning,Osman Sagar,140.3,Low
+REC-1087,04-02-2025,Secunderabad,PP,104.3,34.5,Burning,No Water Body,191.6,High
+REC-1088,17-10-2023,Charminar,PP,5.2,55.4,Recycling,Nala,213.9,Critcal
+REC-1089,26-04-2025,Charminar,PET Bottle,146.3,51.5,Burning,Nala,104.8,Critical
+REC-1090,16-11-2023,Jubilee Hills,Mixed Plastic,77.5,9.8,Composting,No Water Body,99.8,Low
+REC-1091,06-03-2023,Kukatpally,MLP,49.6,19.1,Burning,musi river,170.3,High
+REC-1092,05-11-2024,Banjara Hills,MLP,46.3,11.3,Composting,Durgam Cheruvu,54.6,Low
+REC-1093,25-08-2023,Jubilee Hills,PP,126.8,43.4,Landfill,No Water Body,47,Low
+REC-1094,03-09-2024,Mehdipatnam,MLP,42.4,18,Open Dumping,Hussain Sagar,182.9,Low
+REC-1095,23-01-2024,Charminar,PP,43.1,46,Recycling,Hussain Sagar,71.6,Medium
+REC-1096,04-08-2023,Jubilee Hills,Mixed Plastic,151.2,58.2,Burning,Osman Sagar,50.5,Critical
+REC-1097,12-07-2025,Mehdipatnam,PET Bottle,114.3,53.5,Composting,Durgam Cheruvu,96.3,Critical
+REC-1098,17-04-2024,Ameerpet,HDPE,160.7,39,Open Dumping,Durgam Cheruvu,149.9,Medium
+REC-1099,26-04-2023,Jubilee Hills,LDPE Film,32.5,13.9,Burning,Nala,96.6,Medium
+REC-1100,15-10-2024,Kukatpally,Mixed Plastic,119.3,17.4,Composting,Hussain Sagar,77.3,Medium
